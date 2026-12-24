@@ -1,0 +1,27 @@
+# Builds the macOS application and publishes it when a version tag is pushed.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  macos:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable && rustup default stable
+      - run: cargo test --workspace --locked
+      - run: node --test app/ui/tests/*.mjs
+      - run: cargo install tauri-cli --version 2.13.1 --locked
+      - run: cargo tauri build
+        working-directory: app/src-tauri
+      - run: |
+          zip="Calibra-EQ-${GITHUB_REF_NAME#v}-macos-arm64.zip"
+          ditto -c -k --keepParent "target/release/bundle/macos/Calibra EQ.app" "$zip"
+          shasum -a 256 "$zip" > "$zip.sha256"
+          gh release create "$GITHUB_REF_NAME" "$zip" "$zip.sha256" \
+            --title "Calibra EQ ${GITHUB_REF_NAME#v}" \
+            --notes-file .github/release-notes.md --prerelease --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -17,6 +17,11 @@ réglages d'EQ à saisir à la main ou écrits dans une Behringer Wing, une X32 
 | X32 / M32 | rien | tout le pilote |
 | Mesure | une mesure avec le micro d'un MacBook et la Wing en USB | compensation de la dérive d'horloge, précision, courbes de normes, SPL |
 
+## Télécharger
+
+L'application compilée est dans les [versions publiées](https://github.com/NinoBlz/calibra-eq/releases)
+(Mac Apple Silicon). Voir aussi le [journal des versions](CHANGELOG.md).
+
 ## Utiliser
 
 Après compilation (voir « Développer »), l'application est dans `target/release/bundle/macos/Calibra EQ.app`.
