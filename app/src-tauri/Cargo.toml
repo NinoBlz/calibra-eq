@@ -1,0 +1,20 @@
+[package]
+name = "calibra-app"
+version = "0.1.0"
+edition = "2024"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1.0.105"
+calibra-audio = { version = "0.1.0", path = "../../crates/calibra-audio" }
+calibra-core = { version = "0.1.0", path = "../../crates/calibra-core" }
+calibra-device = { version = "0.1.0", path = "../../crates/calibra-device" }
+calibra-driver-wing = { version = "0.1.0", path = "../../crates/calibra-driver-wing" }
+calibra-driver-x32 = { version = "0.1.0", path = "../../crates/calibra-driver-x32" }
+calibra-engine = { version = "0.1.0", path = "../../crates/calibra-engine" }
+calibra-solver = { version = "0.1.0", path = "../../crates/calibra-solver" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2", features = [] }

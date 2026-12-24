@@ -1,0 +1,11 @@
+[package]
+name = "calibra-audio"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+calibra-core = { version = "0.1.0", path = "../calibra-core" }
+cpal = "0.18.2"
+ringbuf = "0.6.0"
+serde = { version = "1.0.230", features = ["derive"] }

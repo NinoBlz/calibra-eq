@@ -1,0 +1,11 @@
+[package]
+name = "calibra-cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+calibra-audio = { version = "0.1.0", path = "../calibra-audio" }
+calibra-core = { version = "0.1.0", path = "../calibra-core" }
+calibra-engine = { version = "0.1.0", path = "../calibra-engine" }
+calibra-solver = { version = "0.1.0", path = "../calibra-solver" }

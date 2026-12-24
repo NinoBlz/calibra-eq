@@ -1,0 +1,9 @@
+[package]
+name = "calibra-device"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+calibra-solver = { version = "0.1.0", path = "../calibra-solver" }
+serde = { version = "1.0.230", features = ["derive"] }

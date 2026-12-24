@@ -1,0 +1,87 @@
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f9; --surface: #ffffff; --text: #191919; --muted: #666666; --line: #e4e4e4;
+  --trace-0: #d0208f; --trace-1: #4a3aaa; --trace-2: var(--text); --measured: #257de0; --target: #f47230; --predicted: #00b894; --critical: #dc3c3d; --warning: #fbb315;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --text: #efefef; --muted: #9c9c9c; --line: #333333;
+    --measured: #338ced; --target: #e76624; --predicted: #00a888; --trace-0: #c2438a; --trace-1: #8c3fe0;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; display: grid; grid-template-columns: 300px 1fr; height: 100vh; background: var(--page); color: var(--text); font: 13px/1.45 -apple-system, system-ui, sans-serif; }
+aside, main { overflow-y: auto; padding: 16px; }
+aside { border-right: 1px solid var(--line); background: var(--surface); }
+h1 { font-size: 19px; margin: 0 0 12px; } h1 span { color: var(--measured); }
+h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+aside section { border-top: 1px solid var(--line); padding: 12px 0; }
+label { display: block; margin-bottom: 8px; color: var(--muted); }
+select, input { display: block; width: 100%; margin-top: 3px; font: inherit; }
+output { float: right; color: var(--text); font-variant-numeric: tabular-nums; }
+fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--page); color: var(--text); cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--measured); border-color: var(--measured); color: #fff; font-weight: 600; }
+#start, #stop { width: 100%; margin-top: 6px; }
+button.stop { background: var(--critical); border-color: var(--critical); color: #fff; font-weight: 700; padding: 10px; }
+.row { display: flex; gap: 6px; margin-bottom: 8px; } .row > * { flex: 1; min-width: 0; }
+.value { margin: 0 0 8px; }
+header { display: flex; gap: 18px; align-items: center; margin-bottom: 10px; }
+.status { font-weight: 600; margin-right: auto; }
+.level strong { font-variant-numeric: tabular-nums; }
+.level strong.clip { color: var(--critical); }
+#message { border: 1px solid var(--warning); border-left-width: 4px; border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
+figure, .correction { margin: 0 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-weight: 600; margin-bottom: 4px; }
+.legend { display: flex; gap: 14px; font-weight: 400; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; margin-right: 5px; vertical-align: middle; }
+i.measured { color: var(--measured); } i.target { color: var(--target); border-top-style: dashed !important; } i.predicted { color: var(--predicted); }
+.chart { display: block; width: 100%; height: 170px; touch-action: none; }
+.chart.big { height: 360px; }
+.chart text { fill: var(--muted); font-size: 11px; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.curve { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.curve.measured { stroke: var(--measured); } .curve.faded { opacity: .3; }
+.curve.target { stroke: var(--target); stroke-dasharray: 6 4; }
+.curve.limit { stroke: var(--target); stroke-dasharray: 2 4; opacity: .6; }
+i.limit { color: var(--target); border-top-style: dotted !important; }
+.curve.predicted { stroke: var(--predicted); }
+.cursor { stroke: var(--muted); stroke-width: 1; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#tooltip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; box-shadow: 0 4px 14px rgb(0 0 0 / .25); white-space: pre; font-variant-numeric: tabular-nums; z-index: 2; }
+.correction-head { display: flex; justify-content: space-between; align-items: center; }
+.correction-head h2 { margin: 0; }
+.hint { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; color: var(--muted); }
+/* stored curves: thinner than the live one, each with its own dashes */
+.curve.trace-0, .curve.trace-1, .curve.trace-2 { stroke-width: 1.5; }
+.curve.trace-0 { stroke: var(--trace-0); }
+.curve.trace-1 { stroke: var(--trace-1); stroke-dasharray: 10 3; }
+.curve.trace-2 { stroke: var(--trace-2); stroke-dasharray: 2 3; }
+i.trace-0 { color: var(--trace-0); } i.trace-1 { color: var(--trace-1); border-top-style: dashed !important; } i.trace-2 { color: var(--trace-2); border-top-style: dotted !important; }
+label.check { display: flex; gap: 6px; align-items: center; margin: 0; }
+label.check input { width: auto; margin: 0; }
+#traces { list-style: none; margin: 0; padding: 0; }
+#traces li { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+#traces label { display: flex; flex: 1; gap: 6px; align-items: center; margin: 0; min-width: 0; color: var(--text); overflow: hidden; }
+#traces input { width: auto; margin: 0; }
+#traces i { flex: none; display: inline-block; width: 16px; border-top: 2px solid; }
+#traces button { padding: 2px 8px; }
+.impulse-mark { stroke: var(--target); stroke-dasharray: 4 3; }
+.meter-options { display: flex; gap: 6px; font-weight: 400; }
+.meter-options select { width: auto; margin: 0; }
+.meter { display: flex; gap: 14px; align-items: baseline; margin: 4px 0; }
+.meter strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+.bar { fill: var(--measured); }
+#align-status { white-space: pre-line; }
+[hidden] { display: none !important; }
+.actions, .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.confirm { border: 1px solid var(--warning); border-radius: 8px; padding: 10px; }
+.confirm span { flex: 1 1 260px; }
+.confirm button.stop { padding: 6px 12px; }
+
+fieldset#sequence-setup { border: 0; padding: 0; margin: 0; }
+#sequence-log { padding-left: 1.1em; }

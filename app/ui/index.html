@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calibra EQ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside>
+    <h1>Calibra <span>EQ</span></h1>
+
+    <section>
+      <h2>Source</h2>
+      <label>Mode
+        <select id="mode">
+          <option value="demo">Démonstration (salle virtuelle, sans son)</option>
+          <option value="card">Carte son</option>
+        </select>
+      </label>
+      <fieldset id="card" hidden>
+        <label>Entrée <select id="input"></select></label>
+        <div class="row">
+          <label>Canal micro <input id="mic" type="number" min="1" value="1"></label>
+          <label>Référence <select id="ref"></select></label>
+        </div>
+        <label>Sortie <select id="output"></select></label>
+        <label>Canal de sortie <input id="out" type="number" min="1" value="1"></label>
+        <button id="refresh" type="button">Actualiser les cartes</button>
+      </fieldset>
+      <label>Niveau du bruit rose <output id="level-value">-40 dB</output>
+        <input id="level" type="range" min="-60" max="-6" step="1" value="-40">
+      </label>
+      <button id="start" class="primary" type="button">Démarrer la mesure</button>
+      <button id="stop" class="stop" type="button" disabled>Arrêter le son</button>
+      <label class="check"><input id="mute" type="checkbox"> Couper le bruit rose (écouter la salle)</label>
+    </section>
+
+    <section>
+      <h2>Mesure</h2>
+      <p class="value">Délai : <strong id="delay">—</strong></p>
+      <p id="drift" class="hint"></p>
+      <div class="row">
+        <button id="find-delay" type="button">Rechercher le délai</button>
+        <button id="reset" type="button">Relancer la moyenne</button>
+      </div>
+      <label class="check"><input id="tracking" type="checkbox"> Suivre le délai</label>
+      <label>Lissage
+        <select id="smoothing">
+          <option value="48">1/48 d’octave</option>
+          <option value="24">1/24 d’octave</option>
+          <option value="12" selected>1/12 d’octave</option>
+          <option value="6">1/6 d’octave</option>
+          <option value="3">1/3 d’octave</option>
+        </select>
+      </label>
+      <label>Calibration du micro <input id="calibration" type="file" accept=".txt,.cal,.frd,.csv"></label>
+    </section>
+
+    <section>
+      <h2>Calibration SPL</h2>
+      <label>Niveau de référence (dB SPL) <input id="spl-reference" type="number" min="40" max="140" step="0.1" value="94"></label>
+      <div class="row"><button id="calibrate-spl" type="button">Calibrer</button></div>
+      <p class="hint">Bruit rose coupé, posez le calibreur sur le micro (ou relevez un sonomètre placé à côté). À refaire si le gain du préampli change.</p>
+    </section>
+
+    <section>
+      <h2>Courbe cible</h2>
+      <label>Cible
+        <select id="target">
+          <optgroup label="Concert et usage courant (pas des normes)">
+            <option value="house" selected>Courbe de salle (graves relevés)</option>
+            <option value="concert">Concert, réglable</option>
+            <option value="flat">Plate</option>
+          </optgroup>
+          <optgroup label="Normes">
+            <option value="smpte-x">Cinéma : courbe X (SMPTE ST 202)</option>
+            <option value="ebu-3276">Écoute : EBU Tech 3276</option>
+            <option value="itu-1116">Écoute : ITU-R BS.1116-3</option>
+          </optgroup>
+          <option value="file">Depuis un fichier…</option>
+        </select>
+      </label>
+      <div id="concert" hidden>
+        <label>Relief du grave (dB) <input id="concert-bass" type="number" min="0" max="18" step="1" value="6"></label>
+        <label>Aigu à 16 kHz (dB) <input id="concert-treble" type="number" min="-12" max="0" step="1" value="-3"></label>
+      </div>
+      <p id="target-info" class="hint"></p>
+      <input id="target-file" type="file" accept=".txt,.csv" hidden>
+    </section>
+
+    <section>
+      <h2>Console</h2>
+      <label>Type
+        <select id="console-type">
+          <option value="demo">Console simulée (démonstration)</option>
+          <option value="wing">Behringer Wing (réseau)</option>
+          <option value="x32">Behringer X32 / Midas M32 (réseau)</option>
+        </select>
+      </label>
+      <div id="network" hidden>
+        <label>Adresse IP <input id="address" type="text" list="found" placeholder="192.168.1.62" autocomplete="off"></label>
+        <datalist id="found"></datalist>
+        <button id="discover" type="button">Rechercher sur le réseau</button>
+      </div>
+      <div class="row"><button id="connect" type="button">Connecter</button></div>
+      <label id="console-output-label" hidden>Sortie à corriger <select id="console-output"></select></label>
+    </section>
+
+    <section id="align" hidden>
+      <h2>Alignement des délais</h2>
+      <label>Sortie à retarder <select id="align-output"></select></label>
+      <div id="align-steps" hidden>
+        <p class="hint">Une enceinte à la fois : coupez l’autre, attendez 3 s, mesurez. Le micro ne bouge pas.</p>
+        <div class="row"><button id="align-reference" type="button">1. Mesurer la référence</button></div>
+        <div class="row"><button id="align-target" type="button">2. Mesurer l’enceinte à retarder</button></div>
+        <p id="align-status" class="value"></p>
+        <div class="row"><button id="align-apply" type="button" class="primary" disabled>Appliquer le délai</button></div>
+        <div class="row"><button id="align-restore" type="button" disabled>Remettre le délai d’origine</button></div>
+      </div>
+    </section>
+
+    <section id="sequence" hidden>
+      <h2>Calage séquentiel</h2>
+      <p class="hint">Cochez les sorties à caler, une enceinte chacune. La première cochée sert de référence. Les sorties non cochées ne sont pas touchées : coupez-les si elles s’entendent.</p>
+      <fieldset id="sequence-setup">
+        <div id="sequence-outputs"></div>
+        <label class="check"><input id="sequence-eq" type="checkbox" checked> EQ de chaque enceinte</label>
+        <label class="check"><input id="sequence-delay" type="checkbox" checked> Délais</label>
+        <label class="check"><input id="sequence-polarity" type="checkbox" checked> Polarité (vis-à-vis de la référence)</label>
+        <label>Positions du micro
+          <select id="sequence-positions">
+            <option value="1">1</option>
+            <option value="3">3</option>
+          </select>
+        </label>
+        <div class="row"><button id="sequence-start" type="button" class="primary">Lancer la séquence</button></div>
+      </fieldset>
+      <p id="sequence-status" class="value"></p>
+      <ul id="sequence-log" class="hint"></ul>
+      <div class="row"><button id="sequence-moved" type="button" class="primary" hidden>Micro déplacé, continuer</button></div>
+      <div class="row"><button id="sequence-keep" type="button" hidden>Garder les réglages</button></div>
+      <div class="row"><button id="sequence-revert" type="button" class="stop" hidden>Tout annuler</button></div>
+    </section>
+
+    <section>
+      <h2>Courbes enregistrées</h2>
+      <label>Nom <input id="trace-name" type="text" maxlength="40" placeholder="Avant correction" autocomplete="off"></label>
+      <div class="row"><button id="capture" type="button">Enregistrer la courbe actuelle</button></div>
+      <ul id="traces"></ul>
+    </section>
+
+    <section>
+      <h2>Positions du micro</h2>
+      <p class="value"><strong id="positions">0</strong> mémorisée(s)</p>
+      <div class="row">
+        <button id="store" type="button">Mémoriser cette position</button>
+        <button id="clear" type="button">Effacer</button>
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <header>
+      <span id="status" class="status">À l’arrêt</span>
+      <span class="level">Référence <strong id="level-ref">—</strong></span>
+      <span class="level">Micro <strong id="level-mic">—</strong></span>
+      <span class="level">Niveau <strong id="level-spl">—</strong></span>
+    </header>
+    <p id="message" role="alert" hidden></p>
+
+    <figure>
+      <figcaption>Réponse en fréquence
+        <span class="legend">
+          <span><i class="measured"></i>Mesure</span>
+          <span><i class="target"></i>Cible</span>
+          <span id="limit-legend" hidden><i class="limit"></i>Tolérance de la norme</span>
+          <span><i class="predicted"></i>Après correction (estimé)</span>
+          <span id="trace-legend" class="legend"></span>
+        </span>
+      </figcaption>
+      <svg id="magnitude" class="chart big"></svg>
+    </figure>
+    <div class="pair">
+      <figure><figcaption>Phase</figcaption><svg id="phase" class="chart"></svg></figure>
+      <figure><figcaption>Cohérence (fiabilité, à partir de 0,6)</figcaption><svg id="coherence" class="chart"></svg></figure>
+    </div>
+    <div id="tooltip" hidden></div>
+
+    <section class="correction">
+      <div class="correction-head">
+        <h2 id="correction-title">Correction à saisir dans la console</h2>
+        <button id="propose" class="primary" type="button">Calculer la correction</button>
+      </div>
+      <p class="hint">Filtres en cloche, pour les 6 bandes de l’EQ d’un main ou d’une matrice de la console (bandes centrales sur la Wing). Refaites une mesure après la saisie.</p>
+      <table>
+        <thead><tr><th>Bande</th><th>Fréquence</th><th>Gain</th><th>Q</th></tr></thead>
+        <tbody id="bands"><tr><td colspan="4">Aucune correction calculée.</td></tr></tbody>
+      </table>
+      <div id="console-actions" hidden>
+        <div class="actions">
+          <button id="apply" type="button" class="primary">Appliquer à la console…</button>
+          <button id="auto" type="button">Réglage automatique…</button>
+          <button id="stop-auto" type="button" hidden>Interrompre le réglage</button>
+          <button id="restore" type="button">Revenir aux réglages d’origine</button>
+        </div>
+        <div id="confirm" class="confirm" hidden>
+          <span id="confirm-text"></span>
+          <button id="confirm-yes" type="button" class="stop">Confirmer</button>
+          <button id="confirm-no" type="button">Annuler</button>
+        </div>
+        <p id="console-note" class="hint"></p>
+      </div>
+    </section>
+    <figure>
+      <figcaption>Niveau et spectre (RTA, tiers d’octave)
+        <span class="meter-options">
+          <select id="weighting" aria-label="Pondération">
+            <option value="a">dB(A)</option>
+            <option value="c">dB(C)</option>
+            <option value="z">dB(Z)</option>
+          </select>
+          <select id="speed" aria-label="Constante de temps">
+            <option value="fast">Fast</option>
+            <option value="slow" selected>Slow</option>
+          </select>
+          <button id="reset-leq" type="button">Remettre le Leq à zéro</button>
+        </span>
+      </figcaption>
+      <p class="meter"><strong id="spl">—</strong><span id="spl-detail" class="hint"></span></p>
+      <svg id="rta" class="chart"></svg>
+    </figure>
+    <figure>
+      <figcaption>Réponse impulsionnelle <span id="impulse-info" class="legend"></span></figcaption>
+      <svg id="impulse" class="chart"></svg>
+    </figure>
+  </main>
+  <script type="module" src="main.mjs"></script>
+</body>
+</html>
